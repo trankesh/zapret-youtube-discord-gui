@@ -27,6 +27,8 @@ namespace ZapretDesktop
             var providers = new ComboBox { ItemsSource=SecureDns.Providers, SelectedItem=SecureDns.Providers.FirstOrDefault(p=>p.Id==settings.DnsProviderId) ?? SecureDns.Providers[0], Margin=new Thickness(0,4,0,12) }; content.Children.Add(providers);
             var details = new StackPanel(); content.Children.Add(details);
             var note = Text("",14,Muted); Gap(content,12); content.Children.Add(note); Gap(content,12);
+            var meter=new WaveIndicator { IsIndeterminate=true, Visibility=Visibility.Collapsed, Margin=new Thickness(0,0,0,12) };
+            content.Children.Add(meter);
             Window dialog = null; bool working=false; bool supported=false;
             Button apply=null, restore=null;
             Action update = () => {
@@ -41,10 +43,10 @@ namespace ZapretDesktop
             providers.SelectionChanged += (s,e) => update();
             Func<Func<Task>,Task> run = async job => {
                 if (working || busy) return;
-                working=true; busy=true; dialog.IsEnabled=false;
+                working=true; busy=true; dialog.IsEnabled=false; meter.Visibility=Visibility.Visible;
                 try { await job(); }
                 catch (Exception error) { note.Text="Не удалось завершить настройку: " + error.Message; AddLog("DNS: " + error.Message); }
-                finally { working=false; busy=false; dialog.IsEnabled=true; update(); }
+                finally { working=false; busy=false; dialog.IsEnabled=true; meter.Visibility=Visibility.Collapsed; update(); }
             };
             Func<Task> read = async () => {
                 DnsState state = preview ? new DnsState { Doh=true, Adapters=new[]{new DnsAdapter { Guid="00000000-0000-0000-0000-000000000001", Name="Wi-Fi · пример", Servers=new[]{"192.168.1.1"},DohSupported=true,DohEnabled=false }} } : await SecureDns.Read(CancellationToken.None);

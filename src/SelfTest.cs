@@ -26,7 +26,10 @@ namespace ZapretDesktop
         public static int Run(string root)
         {
             var report = new StringBuilder();
-            string temp = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "self-test-" + Guid.NewGuid().ToString("N"));
+            // Keep nested Flowseal fixtures below legacy .NET Framework path limits.
+            string parent = new[] { Path.GetTempPath(), AppDomain.CurrentDomain.BaseDirectory }.OrderBy(path => path.Length).First();
+            string temp = Path.Combine(parent, Path.GetRandomFileName());
+            if (Directory.Exists(temp) || File.Exists(temp)) throw new IOException("Test directory already exists.");
             try
             {
                 Directory.CreateDirectory(temp);
@@ -47,9 +50,10 @@ namespace ZapretDesktop
                         var game = new GameFilter { Mode = mode, Tcp = "1000-2000", Udp = "3000-4000" };
                         string args = Bundle.Arguments(strategy, root, game); var argv = Split(args);
                         Assert(argv.All(a => a.StartsWith("--")), "no broken argument boundaries: " + strategy.Name);
-                        Assert(argv.Count(a => a.StartsWith("--filter-tcp=") || a.StartsWith("--filter-udp=")) == strategy.Profiles, "all profiles retained");
-                        Assert(argv.Any(a => a.StartsWith("--wf-tcp=") && a.EndsWith("," + game.ActiveTcp)), "TCP substitution");
-                        Assert(argv.Any(a => a.StartsWith("--wf-udp=") && a.EndsWith("," + game.ActiveUdp)), "UDP substitution");
+                        int extra = argv.Contains("--name=GooglevideoWS") ? 1 : 0;
+                        Assert(argv.Count(a => a.StartsWith("--filter-tcp=") || a.StartsWith("--filter-udp=")) == strategy.Profiles + extra, "all profiles retained");
+                        Assert(argv.Any(a => (a.StartsWith("--wf-tcp=") || a.StartsWith("--wf-tcp-out=")) && a.EndsWith("," + game.ActiveTcp)), "TCP substitution");
+                        Assert(argv.Any(a => (a.StartsWith("--wf-udp=") || a.StartsWith("--wf-udp-out=")) && a.EndsWith("," + game.ActiveUdp)), "UDP substitution");
                         Assert(!args.Contains("%") && !args.Contains("^"), "batch expansions removed");
                         if (File.ReadAllText(strategy.File).Contains("^!")) Assert(argv.Contains("--dpi-desync-fake-tls=!"), "literal exclamation preserved");
                     }

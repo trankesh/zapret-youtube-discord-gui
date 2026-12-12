@@ -10,6 +10,8 @@ $exe=Join-Path $stage 'Zapret.exe'
 $powershell=Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
 & $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tests\Features.Tests.ps1') -ExePath $exe
 if ($LASTEXITCODE -ne 0) { throw 'Feature tests failed' }
+& $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tests\Vpn.Tests.ps1') -ExePath $exe
+if ($LASTEXITCODE -ne 0) { throw 'Offline VPN checks failed' }
 & $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tests\DnsControl.Tests.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'DNS tests failed' }
 & $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tests\DnsInterop.Tests.ps1') -ExePath $exe
@@ -25,9 +27,9 @@ if ($RunNetworkTests) {
 }
 $process=Start-Process -FilePath $exe -ArgumentList '--preview' -WindowStyle Hidden -PassThru -Wait
 if ($process.ExitCode -ne 0) { throw 'UI render preview failed' }
-$names=@('Zapret.exe','Zapret.exe.config','README.md','HOSTS-GUIDE.md','LICENSE','THIRD-PARTY-NOTICES.md','CHANGELOG.md','RELEASE.md','INSTALL.md','OFL.txt','LICENSE-Flowseal.txt','UPSTREAM-NOTICE.md')
+$names=@('Zapret.exe','Zapret.exe.config','README.md','HOSTS-GUIDE.md','LICENSE','THIRD-PARTY-NOTICES.md','CHANGELOG.md','CONTRIBUTING.md','RELEASE.md','INSTALL.md','OFL.txt','LICENSE-Flowseal.txt','UPSTREAM-NOTICE.md')
 foreach ($name in $names) { if (!(Test-Path -LiteralPath (Join-Path $stage $name) -PathType Leaf)) { throw ('Missing release file: ' + $name) } }
-foreach ($name in @('LGPL-3.0.txt','GPL-3.0.txt','WinDivert-LICENSE.txt','Cygwin-linking-exception.txt')) {
+foreach ($name in @('LGPL-3.0.txt','GPL-3.0.txt','WinDivert-LICENSE.txt','Cygwin-linking-exception.txt','sing-box-LICENSE.txt','Xray-MPL-2.0.txt','YamlDotNet-MIT.txt','NetZapret-MIT.txt','domain-list-community-LICENSE.txt','SOURCES.md')) {
     if (!(Test-Path -LiteralPath (Join-Path $stage ('licenses\' + $name)) -PathType Leaf)) { throw ('Missing dependency license: ' + $name) }
 }
 $dist=Join-Path $root 'dist'; $null=New-Item -ItemType Directory -Path $dist -Force
@@ -48,6 +50,11 @@ try {
     $allowed=@($names) + @($directories | ForEach-Object { Get-ChildItem -LiteralPath (Join-Path $stage $_) -Recurse -File | ForEach-Object { $_.FullName.Substring($stage.Length+1).Replace('\','/') } })
     foreach ($entry in $archive.Entries) { if ($allowed -notcontains $entry.FullName.Replace('\','/')) { throw ('Unexpected file in release ZIP: ' + $entry.FullName) } }
     foreach ($name in $allowed) { if (!($archive.Entries | Where-Object { $_.FullName.Replace('\','/') -eq $name })) { throw ('File missing from release ZIP: ' + $name) } }
+    $readme=[IO.File]::ReadAllText((Join-Path $package 'README.md'))
+    foreach ($link in [regex]::Matches($readme,'(?:\]\(|src="|href=")(?!https?:|#)([^")]+)')) {
+        $relative=$link.Groups[1].Value
+        if ($allowed -cnotcontains $relative) { throw ('Missing README link target: ' + $relative) }
+    }
 } finally { $archive.Dispose() }
 $artifacts=@($zipPath)
 $standalone=Join-Path $dist ('Zapret-Desktop-' + $version + '-win-x64.exe'); Copy-Item -LiteralPath $exe -Destination $standalone -Force; $artifacts+=$standalone

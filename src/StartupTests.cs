@@ -23,6 +23,36 @@ namespace ZapretDesktop
         static void Refused(Action action,string message) { bool failed=false; try { action(); } catch { failed=true; } Check(failed,message); }
         public static void Run()
         {
+            var json=new System.Web.Script.Serialization.JavaScriptSerializer();
+            var old=json.Deserialize<Settings>("{\"StartMinimized\":false,\"VpnOnStartup\":false,\"ConnectionMode\":\"Both\",\"Strategy\":\"general\"}");
+            Check(old.ConnectionMode=="Both" && old.Strategy=="general","read last selection from older settings");
+            string calls="";
+            Func<System.Threading.Tasks.Task> vpn=()=>{ calls+="v"; return System.Threading.Tasks.Task.FromResult(true); };
+            Func<System.Threading.Tasks.Task> zapret=()=>{ calls+="z"; return System.Threading.Tasks.Task.FromResult(true); };
+            Action rollback=()=>calls+="!";
+            foreach (string mode in new[]{"Zapret","Vpn","Both"}) {
+                calls="";
+                var saved=json.Deserialize<Settings>(json.Serialize(new Settings {ConnectionMode=mode,Strategy="general"}));
+                ConnectionStart.Run(saved.ConnectionMode,false,vpn,zapret,rollback).GetAwaiter().GetResult();
+                Check(calls==(mode=="Zapret" ? "z" : mode=="Vpn" ? "v" : "vz"),"restore "+mode+" on login");
+            }
+            calls="";
+            ConnectionStart.Run("Both",true,vpn,zapret,rollback).GetAwaiter().GetResult();
+            Check(calls=="v","reuse running local service without toggling it off");
+            calls="";
+            string warning=ConnectionStart.Run("Both",false,vpn,()=>{throw new IOException("z failed");},rollback).GetAwaiter().GetResult();
+            Check(calls=="v" && warning.Contains("Zapret") && warning.Contains("z failed"),"keep VPN and report Zapret failure");
+            calls="";
+            warning=ConnectionStart.Run("Both",false,()=>{throw new IOException("v failed");},zapret,rollback).GetAwaiter().GetResult();
+            Check(calls=="z" && warning.Contains("VPN") && warning.Contains("v failed"),"continue with Zapret and report VPN failure");
+            calls="";
+            Refused(()=>ConnectionStart.Run("Both",false,()=>{calls+="v"; throw new IOException();},()=>{calls+="z"; throw new IOException();},rollback).GetAwaiter().GetResult(),"both components failed");
+            Check(calls=="vz","try both components before reporting total failure");
+            calls="";
+            using (var cancellation=new System.Threading.CancellationTokenSource()) {
+                Refused(()=>ConnectionStart.Run("Both",false,vpn,()=>{cancellation.Cancel(); throw new OperationCanceledException();},rollback,cancellation.Token).GetAwaiter().GetResult(),"session cancelled");
+                Check(calls=="v!","cancelled session still stops VPN");
+            }
             string sid=AutoStart.UserSid, directory=AutoStart.ProtectedDirectory;
             string source="C:\\User & test\\Запрет\\Zapret.exe",data="C:\\User & test\\Запрет\\data",snapshot=Path.Combine(directory,"Zapret-test.exe");
             string xml=AutoStart.TaskXml(source,data,snapshot,sid);

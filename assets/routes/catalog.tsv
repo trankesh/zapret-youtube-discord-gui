@@ -1,0 +1,240 @@
+# [Категория] и три столбца через табуляцию: название, варианты поиска, домены.
+# * — показывать в начале общего списка. @имя — добавить домены из имя.txt.
+# Снимки NetZapret и v2fly, дополнительные адреса и изменения описаны в licenses/SOURCES.md.
+[Видео и стримы]
+*YouTube	ютуб ютюб youtube music shorts	@youtube googlevideo.com
+Twitch	твич	@twitch
+Netflix	нетфликс	netflix.com nflxvideo.net nflximg.net nflxext.com nflxso.net netflix.net nflximg.com
+Kick	кик	kick.com
+Vimeo	вимео	vimeo.com vimeocdn.com vimeostatus.com
+Prime Video	amazon прайм видео	primevideo.com amazonvideo.com aiv-cdn.net aiv-delivery.net
+Disney+	disneyplus дисней	disneyplus.com disney-plus.net dssott.com bamgrid.com
+HBO Max	макс	hbo.com hbomax.com max.com hbomaxcdn.com
+Hulu	хулу	hulu.com hulu.tv huluim.com
+Apple TV+	эпл тв	tv.apple.com tv.applemusic.com hls-amt.itunes.apple.com hls.itunes.apple.com uts-api.itunes.apple.com
+Crunchyroll	аниме кранчиролл	crunchyroll.com vrv.co
+Plex	плекс	plex.tv plexapp.com plex.services plex.com
+Dailymotion	дейлимоушн	dailymotion.com dai.ly dmcdn.net
+MUBI	муби	mubi.com
+IMDb	кино фильмы	imdb.com imdb.to media-imdb.com
+TMDB	The Movie Database фильмы	themoviedb.org tmdb.org tmdb-image-prod.b-cdn.net
+DonationAlerts	донат алертс	donationalerts.com donationalerts.ru dalink.to
+SeriesGraph	сериалы	seriesgraph.com
+
+[Нейросети и ИИ]
+*ChatGPT	OpenAI Codex Sora чатгпт чат гпт жпт джипити опенаи	@chatgpt chat.com searchgpt.com openai.com.cdn.cloudflare.net openaiapi-site.azureedge.net openaiassets.blob.core.windows.net openaicom.imgix.net
+*Claude	Anthropic Claude Code клод клауд антропик	claude.ai anthropic.com claude.com claudeusercontent.com anthropic.team clau.de claude.app claude.dev claude.new claude.site claudeacademy.com claudemcpclient.com claudemcpcontent.com claudepages.dev claudestudio.com antspace.dev
+*Google Gemini	джемини гемини AI Studio NotebookLM DeepMind	gemini.google.com ai.google.dev gemini.google gemini.gstatic.com proactivebackend-pa.googleapis.com robinfrontend-pa.googleapis.com geminiweb-pa.clients.google.com geminiweb-pa.clients6.google.com waa-pa.clients6.google.com content-push.googleapis.com geller-pa.googleapis.com aistudio.google.com ai.studio alkalimakersuite-pa.clients6.google.com webchannel-alkalimakersuite-pa.clients6.google.com alkalicore-pa.clients6.google.com generativelanguage.googleapis.com notebooklm.google.com notebooklm.google notebooklm-pa.googleapis.com notebooklm.googleapis.com tailwind-pa.googleapis.com notebook.google.com notebook.google deepmind.com deepmind.google
+Grok	xAI грок	grok.com x.ai grok.x.com grokbot.com
+DeepSeek	дипсик	deepseek.com
+Perplexity	перплексити	perplexity.ai pplx-res.cloudinary.com ppl-ai-file-upload.s3.amazonaws.com perplexity.com pplx.ai
+Mistral	Le Chat мистраль	mistral.ai
+Cursor	курсор	cursor.com cursor.sh cursor-cdn.com cursorapi.com cursorvm.com
+GitHub Copilot	гитхаб копайлот	githubcopilot.com copilot-proxy.githubusercontent.com copilot-workspace.githubnext.com production-copilot-host-westus.webpubsub.azure.com copilotprodattachments.blob.core.windows.net
+Microsoft Copilot	майкрософт копилот	copilot.microsoft.com copilot.cloud.microsoft copilot.com
+Antigravity	Google антигравити	antigravity.google cloudcode-pa.googleapis.com daily-cloudcode-pa.googleapis.com cloudaicompanion.googleapis.com antigravity-pa.googleapis.com antigravity.googleapis.com antigravity-unleash.goog
+Hugging Face	huggingface хаггинг фейс	huggingface.co hf.co hf.space
+OpenRouter	опенроутер	openrouter.ai
+ElevenLabs	элевенлабс	elevenlabs.io elevenlabs.com elevenlabsusercontent.com
+Midjourney	миджорни	midjourney.com
+Suno	суно	suno.com suno.ai
+Windsurf	Codeium виндсерф	windsurf.com windsurf.build codeium.com codeiumdata.com
+Meta AI	Llama мета	meta.ai ai.meta.com aidemos.meta.com llama.com metaaiusercontent.com metaaivm.com
+Poe	поэ	poe.com poecdn.net
+Groq	грок	groq.com
+Qwen	квен	qwen.ai qwen.com qwenlm.ai
+Kimi	Moonshot кими	kimi.ai kimi.com moonshot.ai moonshot.cn
+Manus	манус	manus.im manuscdn.com
+Kling AI	клинг	klingai.com kling-ai.com
+Runway	ранвей	runwayml.com
+Ollama	оллама	ollama.com
+LM Studio	лм студио	lmstudio.ai
+Cohere	кохер	cohere.ai cohere.com
+MiniMax	Hailuo	minimax.io hailuoai.com minimaxi.com
+ComfyUI	комфи	comfy.org comfyci.org comfyregistry.org
+Civitai	stable diffusion	civitai.com
+DeepL	переводчик дипл	deepl.com
+Character.AI	character ai персонажи	character.ai
+OpenCode	опенкод	opencode.ai
+Z.ai	GLM chatglm	z.ai chatglm.cn bigmodel.cn
+Lovable	лавабл	lovable.dev
+Kiro	киро	kiro.dev
+CodeRabbit	кодраббит	coderabbit.ai
+Jasper	джаспер	jasper.ai
+
+[Мессенджеры и соцсети]
+*Discord	дискорд дс	@discord
+*Telegram	телеграм телега тг	@telegram
+*WhatsApp	ватсап вацап вотсап	whatsapp.com whatsapp.net wa.me whatsapp.co whatsappbrand.com
+*Instagram	инстаграм инста	@instagram ig.me igcdn.com
+*TikTok	тикток тик ток	@tiktok
+*X (Twitter)	твиттер икс	x.com t.co twimg.com twitter.com tweetdeck.com twvid.com
+Reddit	реддит	@reddit
+Facebook	фейсбук фэйсбук	facebook.com fbcdn.net fbsbx.com fburl.com fb.com fb.me
+Messenger	facebook мессенджер	messenger.com m.me
+Threads	тредс	threads.net threads.com
+Signal	сигнал	signal.org whispersystems.org signal.art signal.group signal.link signal.me signal.tube
+Viber	вайбер	viber.com vbrpl.io
+Snapchat	снэпчат снапчат	snapchat.com snap.com sc-cdn.net sc-gw.com sc-static.net snapkit.co
+Bluesky	блюскай блу скай	bsky.app bsky.social bsky.network
+LinkedIn	линкедин	linkedin.com licdn.com
+Pinterest	пинтерест	pinterest.com pinimg.com pin.it
+Tumblr	тамблер	tumblr.com
+LINE	лайн	line.me line-apps.com line-scdn.net
+Mastodon	мастодон	mastodon.social mastodon.online joinmastodon.org
+Vencord	дискорд discord	vencord.dev
+Clubhouse	клабхаус	clubhouse.com joinclubhouse.com
+Quora	квора	quora.com quoracdn.net
+
+[Музыка и аудио]
+*Spotify	спотифай спотифи	@spotify scdn.co spotifycdn.com spotifycdn.net audio-ak-spotify-com.akamaized.net audio4-ak-spotify-com.akamaized.net heads-ak-spotify-com.akamaized.net heads4-ak-spotify-com.akamaized.net spoti.fi spotify.link pscdn.co
+SoundCloud	саундклауд	soundcloud.com sndcdn.com soundcloudstatus.com soundcloudforartists.com soundclouddesign.com soundcloudpress.com soundcloud.cloud
+Apple Music	эпл мьюзик	music.apple.com applemusic.com musickit.net
+Deezer	дизер	deezer.com dzcdn.net
+TIDAL	тайдал	tidal.com tidalhifi.com
+Last.fm	ластфм	last.fm lastfm.freetls.fastly.net lastfm-img.freetls.fastly.net ws.audioscrobbler.com
+Bandcamp	бэндкемп	bandcamp.com bcbits.com
+Shazam	шазам	shazam.com
+Mixcloud	миксклауд	mixcloud.com
+
+[Игры и платформы]
+*Steam	Valve стим кс дота	@steam
+*Roblox	роблокс	@roblox
+Epic Games	Fortnite Unreal Engine эпик фортнайт	epicgames.com fortnite.com unrealengine.com epicgames.net epicgames.dev fn.gg
+EA Games	Electronic Arts Origin Apex Legends Battlefield	ea.com origin.com apexlegends.com respawn.com tnt-ea.com battlefield.com battlelog.com apexlegends-a.akamaihd.net
+Riot Games	Valorant League of Legends LoL риот валорант	riotgames.com valorant.com playvalorant.com riotcdn.net riotcdn.com riotgames.es rgpub.io rdatasrv.net pvp.net riotclientservices.com leagueoflegends.com
+Xbox	Game Pass майкрософт иксбокс	xbox.com xboxlive.com xboxservices.com gamepass.com xboxgamepass.com
+PlayStation	PSN плейстейшн сони	playstation.com playstation.net sonyentertainmentnetwork.com
+Nintendo	нинтендо switch	nintendo.com nintendo.net
+Minecraft	Mojang майнкрафт	minecraft.net mojang.com minecraftservices.com minecraft-services.net
+Battle.net	Blizzard Overwatch Warcraft Diablo близзард	battle.net blizzard.com
+Rockstar Games	GTA Social Club рокстар	rockstargames.com rsg.sc
+Ubisoft	Uplay убисофт	ubisoft.com ubisoftconnect.com uplay.com ubisoftclub.com ubi.com ubiservices.com
+GOG	Good Old Games гог	gog.com gog-statics.com
+HoYoverse	Genshin Impact Honkai Star Rail ZZZ геншин	hoyoverse.com hoyolab.com
+NVIDIA GeForce	geforce now нвидиа	geforce.com nvidia.com
+itch.io	итч	itch.io itch.zone itchstatus.com
+Unity	юнити	unity.com unity3d.com
+Albion Online	альбион	albiononline.com albion.zone albion1.battleye.com iam.gcdn.co
+ARC Raiders	арк рейдерс	es-pio.net embark.games arcraiders.com rtcp.on.epicgames.com
+Dead by Daylight	DBD дбд	bhvrdbd.com bhvr.com
+Arknights	аркнайтс	arknights.global yostar.net ak.hypergryph.com
+Aion	PlayNC айон	plaync.com nc.com
+Easy Anti-Cheat	EAC античит	easyanticheat.net easy.ac eac-cdn.com
+Goose Goose Duck	гусь	gaggle.fun
+MTG Arena	Magic the Gathering	mtgarena.com wizards.com
+Nexon	нексон	nexon.com nexon.net
+Photon Engine	exitgames	exitgames.com photonengine.io photonengine.com photonengine.net
+Valheim	вальхейм	valheim.com
+War Dogs	wardogs	wardogs.bulkhead.pragmaengine.com
+Fandom	фандом	fandom.com nocookie.net
+VRChat	врчат	vrchat.com
+FACEIT	фейсит	faceit.com
+Modrinth	модринт майнкрафт	modrinth.com
+CurseForge	моды minecraft	curseforge.com forgecdn.net
+
+[Разработка и инфраструктура]
+*GitHub	гитхаб	github.com githubusercontent.com githubassets.com ghcr.io githubstatus.com githubapp.com github.dev githubnext.com githubpreview.dev dependabot.com git.io github.blog github-cloud.s3.amazonaws.com github-production-release-asset-2e65be.s3.amazonaws.com github-production-repository-file-5c1aeb.s3.amazonaws.com
+GitLab	гитлаб	gitlab.com gitlab.io gitlab.net gitlab-static.net
+Bitbucket	битбакет	bitbucket.org bitbucket.io
+Codeberg	кодберг	codeberg.org codeberg.page
+Docker	докер Docker Hub	docker.com docker.io docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com dockerstatic.com
+JetBrains	житбрейнс IntelliJ PyCharm WebStorm	jetbrains.com jetbrains.ai grazie.ai grazie.aws.intellij.net
+Stack Overflow	Stack Exchange стековерфлоу	stackoverflow.com stackexchange.com sstatic.net
+npm	nodejs нпм	npmjs.com npmjs.org nodejs.org
+PyPI	Python питон пайтон	pypi.org pythonhosted.org python.org pypi.io pypa.io
+Visual Studio Code	VS Code vscode вижуал студио	code.visualstudio.com vscode.dev vscode-cdn.net marketplace.visualstudio.com
+Vercel	Next.js версел	vercel.com vercel.live vercel.dev vercel-dns.com vercel-status.com nextjs.org
+Netlify	нетлифай	netlify.com netlifydns.com netlifystatus.com netlifyusercontent.com
+Heroku	хероку	heroku.com herokucdn.com
+DigitalOcean	диджитал оушен	digitalocean.com digitalocean-ui.com do.co
+Cloudflare	клаудфлер	cloudflare.com cloudflare-ech.com cloudflareinsights.com
+Cloudflare Turnstile	captcha капча	challenges.cloudflare.com
+GeeTest	captcha капча	geetest.com
+reCAPTCHA	google капча	recaptcha.net
+Kubernetes	k8s кубернетес	kubernetes.io k8s.io
+Postman	постман	postman.com getpostman.com postman.co
+GitBook	гитбук	gitbook.com gitbook.io
+VirusTotal	вирустотал	virustotal.com virustotalcloud.firebaseapp.com
+Speedtest	Ookla скорость	speedtest.net ooklaserver.net cdnst.net
+Fast.com	скорость нетфликс	fast.com
+Replit	реплит	replit.com
+Rust	cargo crates	rust-lang.org crates.io docs.rs
+Go	Golang	go.dev golang.org
+NuGet	dotnet .net	nuget.org
+Homebrew	brew macos	brew.sh
+
+[Работа и облака]
+Notion	ноушен	notion.com notion.so notionusercontent.com notion-static.com notion-status.com notion.new notion.site
+Figma	фигма	figma.com
+Miro	миро	miro.com realtimeboard.com
+Slack	слак	slack.com slack-edge.com slack-msgs.com slack-imgs.com slackb.com
+Zoom	зум	zoom.us zoom.com
+Microsoft Teams	тимс майкрософт	teams.microsoft.com teams.live.com teams.cloud.microsoft
+Microsoft Store	магазин майкрософт	apps.microsoft.com store.microsoft.com storeedgefd.dsx.mp.microsoft.com
+Outlook	hotmail аутлук почта	outlook.com outlook.live.com outlook.office.com outlook.office365.com hotmail.com
+OneDrive	ван драйв	1drv.com 1drv.ms livefilestore.com onedrive.com onedrive.net onedrive.live.com storage.live.com
+Dropbox	дропбокс	dropbox.com dropboxusercontent.com dropboxstatic.com
+Google Drive	гугл диск docs документы	drive.google.com drive.usercontent.google.com docs.google.com sheets.google.com slides.google.com drive.googleapis.com
+Google Meet	видеосвязь гугл мит	meet.google.com meet.googleapis.com
+Gmail	Google почта гугл	mail.google.com gmail.com googlemail.com gmail.googleapis.com
+Google Play	плей маркет	play.google.com googleplay.com play-fe.googleapis.com play-games.googleusercontent.com play-lh.googleusercontent.com play.googleapis.com
+iCloud	apple айклауд	icloud.com icloud-content.com me.com apple-cloudkit.com
+App Store	apple эпл стор	apps.apple.com mzstatic.com itunes.apple.com
+Proton	протон почта mail vpn	proton.me protonmail.com protonmail.ch protonvpn.com pm.me protonstatus.com protontech.ch
+MEGA	мега облако	mega.nz mega.co.nz mega.io megas4.com
+Atlassian	Jira Confluence атлассиан	atlassian.com atlassian.net
+Trello	трелло	trello.com trellocdn.com
+Obsidian	обсидиан	obsidian.md
+Evernote	эверноут	evernote.com
+Canva	канва	canva.com canvastatus.com
+Adobe	Photoshop Creative Cloud фотошоп адоб	adobe.com adobe.io adobe.net adobecc.com adobelogin.com adobeaemcloud.com acrobat.com
+Behance	беханс	behance.net
+ArtStation	артстейшн	artstation.com
+Dribbble	дриббл	dribbble.com
+Webflow	вебфлоу	webflow.com
+Grammarly	граммарли	grammarly.com
+WeTransfer	передача файлов	wetransfer.com we.tl
+
+[Образование и публикации]
+Wikipedia	википедия вики wikimedia	wikipedia.org wikimedia.org wikidata.org wiktionary.org w.wiki wikibooks.org wikisource.org wikiquote.org
+Internet Archive	Wayback Machine архив	archive.org
+Medium	медиум	medium.com medium.systems
+Patreon	патреон	patreon.com patreonusercontent.com patreoncommunity.com
+Substack	сабстек	substack.com substackcdn.com
+Buy Me a Coffee	поддержка авторов	buymeacoffee.com
+Coursera	курсера	coursera.org
+Udemy	юдеми	udemy.com udemycdn.com
+Duolingo	дуолинго	duolingo.com
+Kaggle	каггл	kaggle.com
+Google Scholar	академия гугл	scholar.google.com
+Codecademy	кодекадеми	codecademy.com
+Codeforces	кодфорсес	codeforces.com
+freeCodeCamp	кодинг	freecodecamp.org
+LeetCode	литкод	leetcode.com
+arXiv	архив статьи	arxiv.org
+BBC	новости бибиси	bbc.com bbc.co.uk bbci.co.uk
+Reuters	новости рейтер	reuters.com
+The New York Times	новости таймс	nytimes.com nyt.com
+Unsplash	фото	unsplash.com
+Flickr	фликр	flickr.com staticflickr.com
+Imgur	имгур	imgur.com
+Pixiv	пиксив	pixiv.net pixiv.me pixiv.org pximg.net
+RuTracker	рутрекер	@rutracker
+RuTor	рутор	rutor.info
+
+[Поиск, покупки и поездки]
+Google Search	гугл поиск	www.google.com
+DuckDuckGo	поиск дакдакго	duckduckgo.com duck.com
+Bing	поиск бинг	bing.com bing.net
+Yahoo	поиск яху	yahoo.com yimg.com
+Amazon	амазон	amazon.com media-amazon.com
+eBay	ибей	ebay.com ebayimg.com
+Etsy	этси	etsy.com etsystatic.com
+PayPal	пейпал	paypal.com paypalobjects.com
+Stripe	страйп	stripe.com stripe.network
+Booking.com	букинг	booking.com bstatic.com
+Airbnb	жильё эйрбнб	airbnb.com muscache.com
+Uber	убер	uber.com uberassets.com
+Google Maps	гугл карты	maps.google.com maps.googleapis.com maps.gstatic.com
+Google Translate	гугл переводчик	translate.google.com translate.googleapis.com

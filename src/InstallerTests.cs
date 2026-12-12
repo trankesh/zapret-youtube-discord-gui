@@ -15,14 +15,14 @@ namespace ZapretDesktop
             string backup=Path.Combine(source,"backups","hosts.backup"); File.WriteAllText(backup,"exact backup bytes\r\n");
             string dns=Path.Combine(source,"backups","dns.xml"); File.WriteAllText(dns,"dns fixture");
             var serializer=new JavaScriptSerializer();
-            var settings=new Settings { Root=Path.Combine(source,"bundles","Flowseal"),Strategy="general",AccentColor="#75D9AB",StartMinimized=true,HostsReceipt=new HostsReceipt { Backup=backup,OriginalHash="original",AppliedHash="applied" },DnsBackup=dns,DnsBackupHistory=new[]{dns},SetupVersion=1 };
+            var settings=new Settings { Root=Path.Combine(source,"bundles","Flowseal"),Strategy="general",AccentColor="#75D9AB",ConnectionMode="Both",HostsReceipt=new HostsReceipt { Backup=backup,OriginalHash="original",AppliedHash="applied" },DnsBackup=dns,DnsBackupHistory=new[]{dns},SetupVersion=1 };
             string original=serializer.Serialize(settings); File.WriteAllText(Path.Combine(source,"settings.json"),original);
             Check(InstallerRuntime.ImportData(source,target),"portable profile import succeeds");
             var imported=serializer.Deserialize<Settings>(File.ReadAllText(Path.Combine(target,"settings.json")));
             Check(imported.Root==Path.Combine(target,"bundles","Flowseal") && File.ReadAllText(Path.Combine(imported.Root,"example.txt"))=="bundle fixture","bundle copied and path rebased");
             Check(imported.HostsReceipt.Backup==Path.Combine(target,"backups","hosts.backup") && File.ReadAllText(imported.HostsReceipt.Backup)=="exact backup bytes\r\n" && imported.HostsReceipt.AppliedHash=="applied","hosts restore receipt and exact backup retained");
             Check(imported.DnsBackup==Path.Combine(target,"backups","dns.xml") && imported.DnsBackupHistory[0]==imported.DnsBackup,"DNS rollback paths rebased");
-            Check(imported.AccentColor==settings.AccentColor && imported.StartMinimized && imported.SetupVersion==1,"preferences retained");
+            Check(imported.AccentColor==settings.AccentColor && imported.ConnectionMode=="Both" && imported.SetupVersion==1,"preferences retained");
             Check(File.ReadAllText(Path.Combine(source,"settings.json"))==original,"portable source unchanged");
             string existing=File.ReadAllText(Path.Combine(target,"settings.json"));
             Check(!InstallerRuntime.ImportData(source,target) && existing==File.ReadAllText(Path.Combine(target,"settings.json")),"existing installed settings never overwritten");

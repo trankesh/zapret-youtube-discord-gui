@@ -33,7 +33,7 @@ namespace ZapretDesktop
         const string End = "# END Zapret Desktop (Flowseal)";
         public static string SystemPath { get { return System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "drivers", "etc", "hosts"); } }
         public static string Hash(byte[] bytes) { using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", ""); }
-        public static async Task<string> Download(string url, CancellationToken token)
+        public static async Task<string> Download(string url, CancellationToken token, int maxBytes = 2 * 1024 * 1024)
         {
             using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(25) })
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(token))
@@ -44,12 +44,12 @@ namespace ZapretDesktop
                 using (var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token))
                 {
                     response.EnsureSuccessStatusCode();
-                    if (response.Content.Headers.ContentLength > 2 * 1024 * 1024) throw new IOException("Файл обновления неожиданно большой.");
+                    if (response.Content.Headers.ContentLength > maxBytes) throw new IOException("Файл обновления неожиданно большой.");
                     using (var stream = await response.Content.ReadAsStreamAsync())
                     using (var buffer = new MemoryStream())
                     {
                         byte[] bytes = new byte[8192]; int n;
-                        while ((n = await stream.ReadAsync(bytes, 0, bytes.Length, token)) > 0) { buffer.Write(bytes, 0, n); if (buffer.Length > 2 * 1024 * 1024) throw new IOException("Превышен размер файла обновления."); }
+                        while ((n = await stream.ReadAsync(bytes, 0, bytes.Length, token)) > 0) { buffer.Write(bytes, 0, n); if (buffer.Length > maxBytes) throw new IOException("Превышен размер файла обновления."); }
                         return new UTF8Encoding(false, true).GetString(buffer.ToArray()).TrimStart('\uFEFF');
                     }
                 }

@@ -21,8 +21,9 @@ namespace ZapretDesktop
     {
         public Settings() { CloseToTray = true; IncludeDnsHosts = true; }
         public string Root { get; set; }
+        public string BundleProfile { get; set; }
         public string Strategy { get; set; }
-        public bool StartMinimized { get; set; }
+        public string ConnectionMode { get; set; }
         public bool AdvancedMode { get; set; }
         public string AccentColor { get; set; }
         public bool CloseToTray { get; set; }
@@ -116,13 +117,42 @@ namespace ZapretDesktop
     }
     public static class Bundle
     {
+        static Match Command(string text)
+        {
+            // Flowseal uses %BIN% followed directly by the engine file name.
+            return Regex.Match(text, "(?im)^[ \\t]*start[ \\t]+[^\\r\\n]*?\\b(winws2?\\.exe)\"[ \\t]+(?<args>[^\\r\\n]*)");
+        }
+        public static bool IsV2(string root) { return !String.IsNullOrEmpty(root) && File.Exists(Path.Combine(root,"bin","winws2.exe")); }
+        public static string EnginePath(string root, Strategy strategy = null)
+        {
+            string name = IsV2(root) ? "winws2.exe" : "winws.exe";
+            if (strategy != null) {
+                var match = Command(File.ReadAllText(strategy.File));
+                if (!match.Success) throw new InvalidDataException("В стратегии не найдена команда запуска winws.");
+                name = match.Groups[1].Value;
+            }
+            return Path.Combine(root,"bin",name);
+        }
         public static void ValidateForSetup(string root)
         {
-            if (!Valid(root)) throw new InvalidDataException("Нужна распакованная папка Flowseal с service.bat и bin/winws.exe.");
+            if (!Valid(root)) throw new InvalidDataException("Нужна распакованная папка Flowseal с service.bat и движком в папке bin.");
             foreach (string relative in new[] { "bin/WinDivert.dll", "bin/WinDivert64.sys", "bin/cygwin1.dll", "lists/list-general.txt", "lists/list-google.txt", "lists/list-exclude.txt", "lists/ipset-exclude.txt", "utils/targets.txt" })
                 if (!File.Exists(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)))) throw new FileNotFoundException("Набор неполный: нет " + relative + ". Выберите свежий распакованный архив Flowseal или встроенный набор.");
             if (!File.Exists(Path.Combine(root,"lists","ipset-all.txt")) && !File.Exists(Path.Combine(root,"lists","ipset-all.txt.backup"))) throw new FileNotFoundException("В наборе нет списка IPSet. Выбери полный распакованный набор Flowseal.");
             if (Strategies(root).Count == 0) throw new InvalidDataException("В наборе нет стратегий.");
+            if (IsV2(root)) {
+                foreach (string file in Flowseal2.RequiredLua)
+                    if (!File.Exists(Path.Combine(root,"lua",file))) throw new FileNotFoundException("В наборе не хватает lua/" + file);
+                Flowseal2.ValidateBlobs(root);
+            }
+        }
+        internal static bool UsableForSetup(string root)
+        {
+            if (RuntimeProblem(root)!=null) return false;
+            try { ValidateForSetup(root); return true; }
+            catch (InvalidDataException) { return false; }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
         }
         public static void EnsureUserLists(string root)
         {
@@ -130,13 +160,16 @@ namespace ZapretDesktop
             string lists = Path.Combine(root, "lists"); Directory.CreateDirectory(lists);
             foreach (var item in new[] { new[] { "list-general-user.txt", "# User list\r\ndomain.example.abc\r\n" }, new[] { "list-exclude-user.txt", "domain.example.abc\r\n" }, new[] { "ipset-exclude-user.txt", "203.0.113.113/32\r\n" } })
                 if (!File.Exists(Path.Combine(lists, item[0]))) File.WriteAllText(Path.Combine(lists, item[0]), item[1], new UTF8Encoding(false));
+            DomainRoutes.SyncServiceLists(root);
         }
-        public static bool Valid(string root) { return !String.IsNullOrEmpty(root) && Directory.Exists(root) && File.Exists(Path.Combine(root, "service.bat")) && File.Exists(Path.Combine(root, "bin", "winws.exe")); }
+        public static bool Valid(string root) { return !String.IsNullOrEmpty(root) && Directory.Exists(root) && File.Exists(Path.Combine(root, "service.bat")) && File.Exists(EnginePath(root)); }
         public static string RuntimeProblem(string root)
         {
             if (String.IsNullOrWhiteSpace(root)) return "Сначала выбери папку набора Flowseal или используй встроенный набор.";
             if (!Directory.Exists(root)) return "Папка Flowseal не найдена. Возможно, её переместили, удалили или отключили диск. Выбери её новое расположение либо используй встроенный набор.";
-            foreach (string relative in new[]{"service.bat","bin/winws.exe","bin/WinDivert.dll","bin/WinDivert64.sys","bin/cygwin1.dll","lists/list-general.txt","lists/list-google.txt","lists/list-exclude.txt","utils/targets.txt"})
+            var required = new[]{"service.bat","bin/"+Path.GetFileName(EnginePath(root)),"bin/WinDivert.dll","bin/WinDivert64.sys","bin/cygwin1.dll","lists/list-general.txt","lists/list-google.txt","lists/list-exclude.txt","utils/targets.txt"};
+            if (IsV2(root)) required = required.Concat(Flowseal2.RequiredLua.Select(file=>"lua/"+file)).ToArray();
+            foreach (string relative in required)
                 if (!File.Exists(Path.Combine(root,relative.Replace('/',Path.DirectorySeparatorChar)))) return "В папке Flowseal не хватает файла " + relative + ". Выбери полную распакованную папку или используй встроенный набор.";
             try { if (!Directory.GetFiles(root,"*.bat").Any(file=>!Path.GetFileName(file).StartsWith("service",StringComparison.OrdinalIgnoreCase))) return "В наборе Flowseal не осталось стратегий. Выбери полный набор или используй встроенный."; }
             catch (IOException) { return "Не удалось прочитать папку Flowseal. Проверь доступ к диску и выбери папку ещё раз."; }
@@ -164,9 +197,10 @@ namespace ZapretDesktop
                 .OrderBy(p => Path.GetFileName(p).Equals("general.bat", StringComparison.OrdinalIgnoreCase) ? "" : Regex.Replace(Path.GetFileName(p), @"\d+", m => m.Value.PadLeft(8, '0')))
                 .Select(p => {
                     string text = File.ReadAllText(p);
+                    if (!Command(text).Success) return null;
                     return new Strategy { File = p, Name = Path.GetFileNameWithoutExtension(p), Profiles = Regex.Matches(text, @"--filter-(tcp|udp)=").Count,
-                        Methods = String.Join(" / ", Regex.Matches(text, @"--dpi-desync=([^\s]+)").Cast<Match>().Select(m => m.Groups[1].Value).Distinct()) };
-                }).ToList();
+                        Methods = String.Join(" / ", Regex.Matches(text, @"--(?:lua-desync|dpi-desync)=([^\s:]+)").Cast<Match>().Select(m => m.Groups[1].Value).Distinct()) };
+                }).Where(strategy=>strategy!=null).ToList();
         }
         public static List<Strategy> TestSubset(System.Collections.Generic.IEnumerable<Strategy> strategies, System.Collections.Generic.IEnumerable<string> selected, bool selectedOnly)
         {
@@ -176,31 +210,37 @@ namespace ZapretDesktop
         }
         public static string Arguments(Strategy strategy, string root, GameFilter filter)
         {
-            return StrategyFakes.Apply(strategy, root, RawArguments(strategy, root, filter));
+            return RegistryRoutes.Apply(root,StrategyFakes.Apply(strategy,root,RawArguments(strategy,root,filter)));
         }
         internal static string RawArguments(Strategy strategy, string root, GameFilter filter)
         {
             // Parse the data portion only. No batch commands are executed.
             string text = File.ReadAllText(strategy.File, Encoding.UTF8);
-            var start = Regex.Match(text, "(?im)^start[^\\r\\n]*?winws\\.exe\"[ \\t]+(?<args>[^\\r\\n]*)");
-            if (!start.Success) throw new InvalidDataException("Не найден запуск winws.exe в " + strategy.Name);
+            var start = Command(text);
+            if (!start.Success) throw new InvalidDataException("Не найден запуск движка в " + strategy.Name);
+            bool v2 = String.Equals(start.Groups[1].Value,"winws2.exe",StringComparison.OrdinalIgnoreCase);
+            root = Path.GetFullPath(root);
+            if (!File.Exists(Path.Combine(root,"bin",start.Groups[1].Value))) throw new FileNotFoundException("В наборе нет " + start.Groups[1].Value);
             string tail = text.Substring(start.Groups["args"].Index);
             var lines = Regex.Split(tail, @"\r?\n");
             var b = new StringBuilder();
             for (int i = 0; i < lines.Length; i++)
             {
                 string line = lines[i].Trim();
+                if (line.Length == 0) continue;
                 bool more = line.EndsWith("^");
                 b.Append(more ? line.Substring(0, line.Length - 1) : line).Append(' ');
                 if (!more) break;
             }
-            string args = b.ToString().Replace("%~dp0", Path.GetFullPath(root).TrimEnd('\\') + "\\")
-                .Replace("%BIN%", Path.Combine(root, "bin") + "\\").Replace("%LISTS%", Path.Combine(root, "lists") + "\\")
+            string lua = Path.Combine(root,"lua") + "\\";
+            string args = b.ToString().Replace("%~dp0", root.TrimEnd('\\') + "\\")
+                .Replace("%BIN%", Path.Combine(root, "bin") + "\\").Replace("%LISTS%", Path.Combine(root, "lists") + "\\").Replace("%LUA%",lua)
                 .Replace("%GameFilterTCP%", filter.ActiveTcp).Replace("%GameFilterUDP%", filter.ActiveUdp)
                 .Replace("%GameFilter%", filter.Mode == "udp" ? filter.ActiveUdp : filter.ActiveTcp).Replace("^!", "!").Trim();
+            if (v2) args = "--chdir " + Flowseal2.ExpandYoutube(args,lua,Flowseal2.YoutubeMode(root));
             if (Regex.IsMatch(args, @"%[^%\s]+%")) throw new InvalidDataException("Неизвестная переменная в стратегии: " + strategy.Name);
             if (args.Contains("\r") || args.Contains("\n") || args.Contains("^")) throw new InvalidDataException("Неподдерживаемый синтаксис стратегии.");
-            foreach (Match m in Regex.Matches(args, "=\"([^\"]+)\""))
+            foreach (Match m in Regex.Matches(args, "=@?\"([^\"]+)\""))
             {
                 string path = m.Groups[1].Value;
                 if (Path.IsPathRooted(path) && !File.Exists(path)) throw new FileNotFoundException("Файл стратегии отсутствует", path);
@@ -270,24 +310,35 @@ namespace ZapretDesktop
             using (var key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\zapret"))
             {
                 string image = key == null ? "" : Convert.ToString(key.GetValue("ImagePath"));
-                string exe = Path.Combine(root, "bin", "winws.exe");
-                return image.StartsWith("\"" + exe + "\"", StringComparison.OrdinalIgnoreCase) || image.StartsWith(exe + " ", StringComparison.OrdinalIgnoreCase);
+                return new[] {"winws.exe","winws2.exe"}.Select(name=>Path.Combine(root,"bin",name)).Any(exe=>
+                    image.StartsWith("\"" + exe + "\"", StringComparison.OrdinalIgnoreCase) ||
+                    image.StartsWith(exe + " ", StringComparison.OrdinalIgnoreCase) || String.Equals(image,exe,StringComparison.OrdinalIgnoreCase));
             }
         }
-        public static bool AnyWinws() { var ps = Process.GetProcessesByName("winws"); bool any = ps.Length > 0; foreach (var p in ps) p.Dispose(); return any; }
+        public static bool AnyWinws()
+        {
+            foreach (string name in new[] {"winws","winws2"}) {
+                var processes=Process.GetProcessesByName(name);
+                foreach (var process in processes) process.Dispose();
+                if (processes.Length!=0) return true;
+            }
+            return false;
+        }
         public static void RequireAdmin() { if (!IsAdmin) throw new InvalidOperationException("Запустите Zapret с правами администратора."); }
-        public async Task Start(Strategy strategy, string root, CancellationToken token)
+        public async Task Start(Strategy strategy, string root, CancellationToken token, bool allowIdleService=false)
         {
             RequireAdmin();
-            if (ServiceState() != "NotInstalled") throw new InvalidOperationException("Для отдельного запуска и перебора удалите службу zapret на вкладке «Настройки».");
+            string state=ServiceState();
+            if (state!="NotInstalled" && !(allowIdleService && state=="Stopped" && ServiceMatches(root)))
+                throw new InvalidOperationException("Для отдельного запуска и перебора удалите службу zapret на вкладке «Настройки».");
             if (Running) throw new InvalidOperationException("Сначала остановите текущую стратегию.");
-            if (AnyWinws()) throw new InvalidOperationException("Уже запущен сторонний winws.exe. Остановите его в исходном приложении.");
+            if (AnyWinws()) throw new InvalidOperationException("Уже запущен winws или winws2. Отключи обход в приложении, которое его запустило.");
             Bundle.EnsureUserLists(root);
             string args = Bundle.Arguments(strategy, root, GameFilter.Read(root));
             // Flowseal enables timestamps before starting strategies that use fooling=ts.
             await RunTool("netsh.exe", new[] { "interface", "tcp", "set", "global", "timestamps=enabled" }, token);
             token.ThrowIfCancellationRequested();
-            var info = new ProcessStartInfo(Path.Combine(root, "bin", "winws.exe"), args) {
+            var info = new ProcessStartInfo(Bundle.EnginePath(root,strategy), args) {
                 WorkingDirectory = Path.Combine(root, "bin"), UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
             };
@@ -344,10 +395,11 @@ namespace ZapretDesktop
             Bundle.EnsureUserLists(root);
             string args = Bundle.Arguments(strategy, root, GameFilter.Read(root));
             await RunTool("netsh.exe", new[] { "interface", "tcp", "set", "global", "timestamps=enabled" }, token);
-            await RunTool("sc.exe", new[] { "create", "zapret", "binPath=", Quote(Path.Combine(root, "bin", "winws.exe")) + " " + args, "start=", "auto", "DisplayName=", "zapret" }, token);
+            await RunTool("sc.exe", new[] { "create", "zapret", "binPath=", Quote(Bundle.EnginePath(root,strategy)) + " " + args, "start=", "demand", "DisplayName=", "zapret" }, token);
             using (var key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\zapret", true)) key.SetValue("zapret-discord-youtube", strategy.Name);
+            await RunTool("sc.exe", new[] {"description","zapret","Zapret DPI bypass software"},token);
             await ServiceAction(root, "start", token);
-            Log("Служба установлена, автозапуск включён: " + strategy.Name);
+            Log("Служба установлена и запущена: " + strategy.Name);
         }
         public static async Task ServiceAction(string root, string action, CancellationToken token)
         {

@@ -46,18 +46,26 @@ namespace ZapretDesktop
     }
     internal static class EmbeddedBundle
     {
-        public const string Version = "1.10.4";
-        public static string Extract(string dataDirectory)
+        public const string Version = "2.0.0";
+        public static string Extract(string dataDirectory,string profile=null)
         {
             byte[] bytes;
             using (var source = Assembly.GetExecutingAssembly().GetManifestResourceStream("BundledZapret.zip"))
             using (var memory = new MemoryStream()) { if (source == null) throw new FileNotFoundException("Встроенный набор не найден."); source.CopyTo(memory); bytes = memory.ToArray(); }
-            string parent = Path.Combine(dataDirectory, "bundles"); Directory.CreateDirectory(parent);
+            string parent = Path.Combine(dataDirectory, "bundles");
+            if (!String.IsNullOrEmpty(profile)) {
+                Guid id;
+                if (!Guid.TryParseExact(profile,"N",out id)) throw new InvalidDataException("Неверный идентификатор профиля.");
+                parent=Path.Combine(parent,id.ToString("N"));
+            }
+            Directory.CreateDirectory(parent);
             string destination = Path.Combine(parent, "Flowseal-" + Version + "-" + HostsUpdate.Hash(bytes).Substring(0, 12));
             string hash = HostsUpdate.Hash(bytes), root = null;
             foreach (string candidate in Directory.GetDirectories(parent, Path.GetFileName(destination) + "*")) {
                 string marker = Path.Combine(candidate, ".complete");
-                if (File.Exists(marker) && File.ReadAllText(marker) == hash && (root = FindRoot(candidate)) != null) { Bundle.EnsureUserLists(root); return root; }
+                if (File.Exists(marker) && File.ReadAllText(marker)==hash && (root=FindRoot(candidate))!=null && Bundle.UsableForSetup(root)) {
+                    Bundle.EnsureUserLists(root); return root;
+                }
             }
             // Extract into a new directory and publish a completion marker only
             // after validation. No directory rename is required while Windows
@@ -66,6 +74,7 @@ namespace ZapretDesktop
             Directory.CreateDirectory(destination);
             using (var memory = new MemoryStream(bytes)) using (var zip = new ZipArchive(memory, ZipArchiveMode.Read)) ExtractSafe(zip, destination);
             root = FindRoot(destination); if (root == null) throw new InvalidDataException("Встроенный набор не прошёл проверку файлов.");
+            Bundle.ValidateForSetup(root);
             Bundle.EnsureUserLists(root);
             var strategies = Bundle.Strategies(root); if (strategies.Count == 0) throw new InvalidDataException("Нет стратегий во встроенном наборе.");
             foreach (var strategy in strategies) Bundle.Arguments(strategy, root, GameFilter.Read(root));

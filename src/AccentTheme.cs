@@ -8,7 +8,7 @@ namespace ZapretDesktop
 {
     internal static class AccentTheme
     {
-        public const string Default = "#FFAD58";
+        public const string Default = "#A5DBCB";
         public static string Normalize(string value)
         {
             if (value == null) return null;
@@ -28,16 +28,18 @@ namespace ZapretDesktop
         public static string Markup(string source, string hex)
         {
             hex = Normalize(hex) ?? Default;
-            string visible = Readable(hex), light = Blend(visible, Colors.White, 0.2), tint = Blend(hex, Color.FromRgb(20, 20, 23), 0.78);
+            string visible = Readable(hex), light = Blend(visible, Colors.White, 0.2), tint = Blend(visible, Color.FromRgb(26, 30, 30), 0.76);
             var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
                 { "#FFAD58", hex }, { "#FFB667", light }, { "#FFB46C", light }, { "#FFBD78", light }, { "#FFC078", light },
                 { "#2A190B", TextColor(hex) }, { "#53351C", tint }, { "#443327", tint }, { "#46372C", tint }, { "#FFD1A0", light }, { "#3E7158", tint }, { "#211A15", tint }
             };
             source = Regex.Replace(source, String.Join("|", values.Keys.Select(Regex.Escape)), m => values[m.Value], RegexOptions.IgnoreCase);
-            // The inactive connection ring stays gray for every accent.
-            source = source.Replace("Stroke='" + hex + "'", "Stroke='" + visible + "'");
-            source = source.Replace("Property='Stroke' Value='" + hex + "'", "Property='Stroke' Value='" + visible + "'");
-            return source.Replace("<Window.Resources>", "<Window.Resources><SolidColorBrush x:Key=\"AccentBrush\" Color=\"" + visible + "\"/><SolidColorBrush x:Key=\"AccentTextBrush\" Color=\"" + light + "\"/>");
+            return source.Replace("<Window.Resources>", "<Window.Resources><SolidColorBrush x:Key=\"AccentBrush\" Color=\"" + visible +
+                "\"/><SolidColorBrush x:Key=\"AccentTextBrush\" Color=\"" + light +
+                "\"/><SolidColorBrush x:Key=\"AccentFillBrush\" Color=\"" + hex +
+                "\"/><SolidColorBrush x:Key=\"OnAccentBrush\" Color=\"" + TextColor(hex) +
+                "\"/><SolidColorBrush x:Key=\"TonalBrush\" Color=\"" + tint +
+                "\"/><SolidColorBrush x:Key=\"OnTonalBrush\" Color=\"" + light + "\"/>");
         }
     }
 }

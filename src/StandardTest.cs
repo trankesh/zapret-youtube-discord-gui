@@ -41,7 +41,7 @@ namespace ZapretDesktop
         }
         public static async Task<CurlReply> Curl(string address, string protocol, CancellationToken token)
         {
-            var args = new List<string> { "-I", "-s", "-m", "4", "--connect-timeout", "2", "-o", "NUL", "-w", "%{http_code}", "--show-error" };
+            var args = new List<string> { "-q", "--noproxy", "*", "-I", "-s", "-m", "4", "--connect-timeout", "2", "-o", "NUL", "-w", "%{http_code}", "--show-error" };
             if (protocol == "HTTP") args.Add("--http1.1");
             else { args.Add(protocol == "TLS1.2" ? "--tlsv1.2" : "--tlsv1.3"); args.Add("--tls-max"); args.Add(protocol == "TLS1.2" ? "1.2" : "1.3"); }
             args.Add(address);
@@ -85,7 +85,12 @@ namespace ZapretDesktop
             } catch (PingException) { token.ThrowIfCancellationRequested(); }
             return "Timeout";
         }
-        public static async Task<TestResult> Run(string name, List<Target> targets, CancellationToken token, Action<StandardRow> onRow = null)
+        public static Task<TestResult> Run(string name,List<Target> targets,CancellationToken token,Action<StandardRow> onRow=null)
+        {
+            return Run(name,targets,token,onRow,null);
+        }
+        internal static async Task<TestResult> Run(string name,List<Target> targets,CancellationToken token,
+            Action<StandardRow> onRow,Action<Target,StandardRow> onTarget)
         {
             int concurrency = Math.Min(16, Math.Max(8, Environment.ProcessorCount * 2));
             using (var limit = new SemaphoreSlim(concurrency))
@@ -95,6 +100,8 @@ namespace ZapretDesktop
                     await limit.WaitAsync(token).ConfigureAwait(false);
                     try
                     {
+                        token.ThrowIfCancellationRequested();
+                        if (onTarget!=null) onTarget(target,null);
                         bool pingOnly = target.Address.StartsWith("PING:");
                         string host = pingOnly ? target.Address.Substring(5) : new Uri(target.Address).Host;
                         var ping = CheckPing(host,token);
@@ -103,6 +110,7 @@ namespace ZapretDesktop
                         await Task.WhenAll(ping,checks).ConfigureAwait(false);
                         var row = new StandardRow { Name=target.Name, Ping=ping.Result, Checks=checks.Result.ToList() };
                         token.ThrowIfCancellationRequested();
+                        if (onTarget!=null) onTarget(target,row);
                         if (onRow != null) onRow(row);
                         return row;
                     }

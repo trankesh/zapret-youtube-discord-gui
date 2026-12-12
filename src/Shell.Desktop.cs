@@ -26,25 +26,30 @@ namespace ZapretDesktop
             var service = new Forms.ToolStripMenuItem { Enabled = false };
             var state = new Forms.ToolStripMenuItem { Enabled = false };
             var config = new Forms.ToolStripMenuItem { Enabled = false };
-            trayMenu.Items.Add(service); trayMenu.Items.Add(state); trayMenu.Items.Add(config); trayMenu.Items.Add(new Forms.ToolStripSeparator());
+            var tunnel=new Forms.ToolStripMenuItem { Enabled=false };
+            trayMenu.Items.Add(service); trayMenu.Items.Add(state); trayMenu.Items.Add(config); trayMenu.Items.Add(tunnel); trayMenu.Items.Add(new Forms.ToolStripSeparator());
             var open = new Forms.ToolStripMenuItem("Открыть Zapret"); open.Click += (s, e) => ShowFromTray(); trayMenu.Items.Add(open);
             var cancelSweep = new Forms.ToolStripMenuItem("Отменить автоподбор"); cancelSweep.Click += (s,e)=>CancelSweep(); trayMenu.Items.Add(cancelSweep);
             var stop = new Forms.ToolStripMenuItem("Выключить обход"); stop.Click += async (s, e) => await Guard(async token => {
+                ClearCombinedSession();
+                vpn.Stop();
                 if (engine.Running) engine.Stop();
-                else if (Engine.ServiceState() == "Running") { await Engine.ServiceAction(Root, "stop", token); AddLog("Служба остановлена из трея."); }
+                else if (Engine.ServiceState() == "Running" && Engine.ServiceMatches(Root)) { await Engine.ServiceAction(Root, "stop", token); AddLog("Служба остановлена из трея."); }
             }, true); trayMenu.Items.Add(stop);
             trayMenu.Items.Add(new Forms.ToolStripSeparator());
             var exit = new Forms.ToolStripMenuItem("Выйти из приложения"); exit.Click += async (s, e) => await ExitApplication(); trayMenu.Items.Add(exit);
             trayMenu.Opening += (s, e) => {
                 string status = Engine.ServiceState(); bool active = engine.Running || status == "Running";
                 service.Text = "Служба: " + ServiceLabel(status);
-                state.Text = "Обход: " + (active ? "работает" : Engine.AnyWinws() ? "внешний процесс" : "выключен");
+                state.Text = partialTitle ?? ("Обход: " + (active ? "работает" : Engine.AnyWinws() ? "внешний процесс" : "выключен"));
+                state.ToolTipText=partialDetail ?? "";
                 string strategy = engine.Running ? engine.Active.Name : selected == null ? "не выбран" : selected.Name;
                 if (status == "Running") using (var key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\zapret")) {
                     if (key != null) strategy = Convert.ToString(key.GetValue("zapret-discord-youtube", strategy));
                 }
                 config.Text = "Конфиг: " + strategy;
-                stop.Enabled = !busy && (engine.Running || status == "Running" && !String.IsNullOrWhiteSpace(Root) && Engine.ServiceMatches(Root));
+                tunnel.Text=vpn.Running ? "VPN: "+vpn.ActiveName : vpn.Locked ? "Kill Switch · сеть заблокирована" : "VPN выключен";
+                stop.Enabled = !busy && (vpn.Engaged || engine.Running || status == "Running" && !String.IsNullOrWhiteSpace(Root) && Engine.ServiceMatches(Root));
                 exit.Enabled = !exitPending && !SweepLocked;
                 cancelSweep.Visible=SweepLocked; cancelSweep.Enabled=SweepLocked && !sweepLock.Cancelling;
                 open.Text=SweepLocked ? "Показать автоподбор" : "Открыть Zapret";

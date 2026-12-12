@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $directoryPath=(Resolve-Path -LiteralPath $Directory).Path
 $files=Get-ChildItem -LiteralPath $directoryPath -Recurse -File
 $secrets='ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{60,}|AKIA[A-Z0-9]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
-$forbidden=@('settings.json','zapret.log','last-results.json','last-results.txt','portable.mode','installed.mode','error.log')
+$forbidden=@('settings.json','vpn.dat','zapret.log','last-results.json','last-results.txt','portable.mode','installed.mode','error.log','startup-notice.txt','self-test.txt')
 $userPattern=if ($env:USERNAME.Length -ge 4) { '(?i)\b'+[regex]::Escape($env:USERNAME)+'\b' } else { '(?!)' }
 foreach ($file in $files) {
     $relative=$file.FullName.Substring($directoryPath.Length).TrimStart('\','/')
