@@ -1,5 +1,8 @@
 param([Parameter(Mandatory=$true)][string]$ExePath)
 $ErrorActionPreference='Stop'
+# Keep the native stdin pipeline free of the UTF-8 BOM on Windows PowerShell runners.
+$OutputEncoding=[Text.UTF8Encoding]::new($false)
+[Console]::InputEncoding=$OutputEncoding
 $root=Split-Path $PSScriptRoot
 $folder=Join-Path $root ('build\vpn-tests-'+[Guid]::NewGuid().ToString('N'))
 $lib=[Reflection.Assembly]::LoadFrom((Resolve-Path $ExePath))
